@@ -1,0 +1,24 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Schembed</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:510px;padding:24px 16px 40px;font:15px system-ui;background:#0d1822;color:#edf6ff}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{justify-content:flex-start}h1{font-size:23px;margin:0}small,p{color:#9bb2c6;line-height:1.55}section{background:#182939;border:1px solid #253b4f;border-radius:20px;padding:16px;margin:16px 0}h2{font-size:17px;margin:0 0 14px}button,input,select{color:inherit;background:#253e54;border:0;border-radius:12px;padding:13px;font:inherit;min-width:0}button{font-weight:600;cursor:pointer;flex:1}button:active{transform:scale(.97)}.blue{background:#61c6ff;color:#082135;width:100%}select{width:100%;margin:7px 0 14px}input{width:100%;color-scheme:dark}#hours{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 14px}#hours button{flex:0;padding:10px}#note{color:#81d7ff}dialog{border:none;background:#20374a;color:white;border-radius:18px;max-width:90vw}dialog::backdrop{background:#0009}
+</style>
+<header><svg width="48" height="48" viewBox="0 0 48 48"><path fill="#8bd8ff" d="M24 2 45 13 24 24 3 13Z"/><path fill="#38abea" d="M3 15 23 26V47L3 36Z"/><path fill="#2675ad" d="M25 26 45 15V36L25 47Z"/></svg><div><h1>Schembed</h1><small>Управление публикациями</small></div></header>
+<section><h2>Очередь канала</h2><p id="info"></p><div class="row"><button onclick="send('/status')">Статус</button><button onclick="ask('/skip','Убрать первый пост из очереди?')">Пропустить</button></div><p></p><button class="blue" onclick="ask('/post','Опубликовать первый пост в канале сейчас?')">Опубликовать сейчас</button></section>
+<section><h2>Расписание</h2><small>Интервал</small><select id="days"></select><small>Время публикаций · Варшава</small><div id="hours"></div><div class="row"><button onclick="add('12:00')">+ Время</button><button class="blue" onclick="plan()">Сохранить</button></div><p></p><div class="row"><button onclick="ask('/resume','Включить публикации по расписанию?')">Включить</button><button onclick="send('/pause')">Пауза</button></div></section>
+<section><h2>Автопоиск · MineMev</h2><div class="row"><button onclick="send('/auto on')">Включить</button><button onclick="send('/auto off')">Отключить</button></div></section>
+<p id="note">После команды панель закроется. Бот ответит в течение минуты. Чтобы обновить данные, нажмите «Статус».</p>
+<dialog id="modal"><p id="question"></p><div class="row"><button onclick="modal.close()">Назад</button><button id="yes" class="blue">Подтвердить</button></div></dialog>
+<script>
+const tg=window.Telegram?.WebApp, q=new URLSearchParams(location.search),daysBox=document.querySelector('#days'),list=document.querySelector('#hours')
+tg?.ready();tg?.expand()
+info.textContent=q.has('n')?'Постов в очереди — '+q.get('n')+' · '+(q.get('a')==='1'?'Расписание включено':'На паузе')+' · Автопоиск '+(q.get('f')==='1'?'вкл':'выкл'):'Обновите статус в боте'
+for(let i=1;i<=365;i++)daysBox.add(new Option(i===1?'Ежедневно':i===2?'Через день':'Интервал в днях — '+i,i))
+daysBox.value=q.get('d')||1
+function add(time){if(list.children.length>=12)return;const row=document.createElement('div');row.className='row';row.innerHTML='<input aria-label="Время" type="time"><button aria-label="Убрать время">×</button>';row.firstChild.value=time;row.lastChild.onclick=()=>row.remove();list.append(row)}
+;(q.get('h')||'10:00,15:00,20:00').split(',').forEach(add)
+function plan(){const h=[...list.querySelectorAll('input')].map(e=>e.value);if(!h.length||h.includes('')||new Set(h).size!==h.length)return alert('Укажите разные часы публикаций');send('/plan '+daysBox.value+' '+h.join(' '))}
+function ask(cmd,text){question.textContent=text;yes.onclick=()=>{modal.close();send(cmd)};modal.showModal()}
+function send(cmd){if(!tg||tg.platform==='unknown')return alert('Откройте панель кнопкой в чате с ботом');tg.sendData(cmd)}
+</script></html>
+
