@@ -23,14 +23,14 @@ button,input,textarea,select{appearance:none;min-width:0;font:inherit;color:whit
 <div class="row"><button onclick="fillPost()">Сбросить</button><button class="blue" onclick="savePost()">Сохранить</button></div></div>
 </details></section>
 <section><details><summary>Расписание</summary><small>Интервал</small><select id="days"></select><small>Время публикаций · Варшава</small><div id="hours"></div><div class="row"><button onclick="add('12:00')">+ Время</button><button class="blue" onclick="plan()">Сохранить</button></div><p></p><div class="row"><button onclick="ask('/resume','Включить публикации по расписанию?')">Включить</button><button onclick="send('/pause')">Пауза</button></div></details></section>
-<section><details><summary>Автопоиск · MineMev</summary><div class="row"><button onclick="send('/auto on')">Включить</button><button onclick="send('/auto off')">Отключить</button></div></details></section>
+<section><details><summary>Автопоиск по каталогам</summary><div class="row"><button onclick="send('/auto on')">Включить</button><button onclick="send('/auto off')">Отключить</button></div></details></section>
 <p id="note">После команды панель закроется. Бот ответит в течение минуты. Чтобы обновить данные, нажмите «Обновить».</p>
 <dialog id="modal"><p id="question"></p><div class="row"><button onclick="modal.close()">Назад</button><button id="yes" class="blue">Подтвердить</button></div></dialog>
 <script>
 const tg=window.Telegram?.WebApp, q=new URLSearchParams(location.search),daysBox=document.querySelector('#days'),list=document.querySelector('#hours')
 let post=[]
 try{post=JSON.parse(new URLSearchParams(location.hash.slice(1)).get('post')||'[]')}catch{}
-for(const t of ['Декор','Автоматическое','Дом','Ферма','Здание','Автоферма'])postTag.add(new Option('#'+t,t))
+for(const t of ['Дом','Декор','Здание','Ферма','Автоферма','Автоматическое'])postTag.add(new Option('#'+t,t))
 function fillPost(){postTitle.value=post[1];postNote.value=post[2];postTag.value=post[3]}
 if(post.length===4&&post[0]){fields.hidden=false;hint.textContent='Сохраните изменения перед предпросмотром';fillPost()}
 function savePost(){if(!postTitle.value.trim()||!postTag.value)return alert('Укажите название и тег');send('/edit '+JSON.stringify([post[0],postTitle.value.trim(),postNote.value.trim(),postTag.value]))}
